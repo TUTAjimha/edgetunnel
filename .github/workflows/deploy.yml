@@ -1,0 +1,30 @@
+name: Deploy to Cloudflare Pages
+
+# Self-build deployment: pushes to main deploy from YOUR fork.
+# Required repo secrets (Settings -> Secrets and variables -> Actions):
+#   CLOUDFLARE_API_TOKEN   - scoped token: Account / Cloudflare Pages / Edit
+#                            (+ Workers KV Storage / Edit if you manage KV here)
+#   CLOUDFLARE_ACCOUNT_ID  - your Cloudflare account ID
+# Required repo variable (Settings -> Secrets and variables -> Actions -> Variables):
+#   CF_PAGES_PROJECT       - your existing Pages project name (the one bound to jimha.ccwu.cc)
+
+on:
+  push:
+    branches: [main]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  deploy:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Deploy Pages project
+        uses: cloudflare/wrangler-action@v3
+        with:
+          apiToken: ${{ secrets.CLOUDFLARE_API_TOKEN }}
+          accountId: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
+          command: pages deploy . --project-name=${{ vars.CF_PAGES_PROJECT }} --branch=main
