@@ -41,7 +41,7 @@ export default {
 		反代并发拨号数 = Math.max(1, Number(env.PROXY_CONCURRENT_DIAL) || 反代并发拨号数);
 		TCP并发拨号数 = Math.max(1, Number(env.TCP_CONCURRENT_DIAL) || TCP并发拨号数);
 		if (!env.TCP_CONCURRENT_DIAL && TCP并发拨号数 !== 1 && 识别运营商(request) === 'cmcc') TCP并发拨号数 = 1;
-		let 默认反代IP = (`${request.cf.colo}.${特征码字典[0]}.${特征码字典[1]}SsSs.nEt`).toLowerCase(), 默认反代兜底 = true;
+		let 默认反代IP = '', 默认反代兜底 = true; // selfbuild: no author default proxy pool; empty = direct
 		if (env.PROXYIP) {
 			const proxyIPs = await 整理成数组(env.PROXYIP);
 			默认反代IP = proxyIPs[Math.floor(Math.random() * proxyIPs.length)];
@@ -5789,7 +5789,7 @@ async function 读取config_JSON(env, hostname, userID, UA = "Mozilla/5.0", 重�
 
 	let 路径反代参数 = '';
 	if (代理配置 && config_JSON.反代.SOCKS5.账号) 路径反代参数 = (config_JSON.反代.SOCKS5.全局 ? 代理配置.全局 : 代理配置.标准).replace(占位符, config_JSON.反代.SOCKS5.账号);
-	else if (config_JSON.反代[_p] !== 'auto') 路径反代参数 = config_JSON.反代.路径模板[_p].replace(占位符, config_JSON.反代[_p]);
+	else if (config_JSON.反代[_p] && config_JSON.反代[_p] !== 'auto') 路径反代参数 = config_JSON.反代.路径模板[_p].replace(占位符, config_JSON.反代[_p]);
 
 	let 反代查询参数 = '';
 	if (路径反代参数.includes('?')) {
@@ -6254,7 +6254,7 @@ async function 反代参数获取(url, uuid, 默认反代IP = '', 默认反代�
 	const 设置反代IP = (值) => {
 		反代IP = 值;
 		启用SOCKS5反代 = null;
-		启用反代兜底 = false;
+		启用反代兜底 = !值; // selfbuild: empty proxyip falls back to direct retry
 	};
 
 	const 提取路径值 = (值) => {
@@ -6461,6 +6461,7 @@ function sha224(s) {
 
 async function 解析地址端口(proxyIP, 目标域名 = 'dash.cloudflare.com', UUID = '00000000-0000-4000-8000-000000000000') {
 	proxyIP = proxyIP.toLowerCase();
+	if (!proxyIP) return []; // selfbuild: empty proxyip = direct, skip DoH noise
 	function 解析地址端口字符串(str) {
 		let 地址 = str, 端口 = 443;
 		if (str.includes(']:')) {
