@@ -14,3 +14,6 @@ id = "8364ae5cca7a4267a3fae6e0c70f955e"
 
 # ADMIN is set as a Worker Secret in the dashboard (same password as now).
 # Do NOT add KEY/UUID here during migration: parity first, rotation later.
+
+[observability]
+enabled = true
