@@ -34034,6 +34034,7 @@ Chapter 36
 
 export default {
 	async fetch(request, env, ctx) {
+		if (new URL(request.url).pathname === '/ping') return new Response('pong ADMIN=' + typeof env.ADMIN + ' KV=' + typeof env.KV);
 		try { return await __inner.fetch(request, env, ctx); }
 		catch (e) { return new Response('WORKER_ERROR: ' + (e && e.stack || e), { status: 500, headers: { 'Content-Type': 'text/plain;charset=utf-8' } }); }
 	}
